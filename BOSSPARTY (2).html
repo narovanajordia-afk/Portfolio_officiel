@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<meta name="description" content="University Notes Hub — cahier universitaire numérique hors ligne">
+<title>University Notes Hub</title>
+<style>
+/* ============================================================
+   DESIGN SYSTEM
+   ============================================================ */
+:root {
+  --navy: #14213D; --blue: #2563EB; --blue-hover: #1D4ED8;
+  --white: #FFFFFF; --grey-light: #F3F5F9; --grey-dark: #334155;
+  --green: #16A34A; --red: #DC2626; --amber: #F59E0B;
+  --bg: var(--grey-light); --surface: var(--white);
+  --text: var(--navy); --text-muted: #64748B;
+  --border: #E2E8F0; --hover: #EFF3F9;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+  --shadow-sm: 0 1px 2px rgba(20,33,61,.06);
+  --shadow-md: 0 4px 12px rgba(20,33,61,.08);
+  --shadow-lg: 0 12px 32px rgba(20,33,61,.12);
+  --sidebar-w: 260px; --bottom-h: 64px; --topbar-h: 64px;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --transition: .18s ease;
+}
+[data-theme="dark"] {
+  --bg: #0B132B; --surface: #14213D; --text: #F1F5F9;
+  --text-muted: #94A3B8; --border: #1E293B; --grey-light: #0F172A; --hover: #1E293B;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.5);
+  --shadow-lg: 0 12px 32px rgba(0,0,0,.6);
+}
+
+/* ---------- Reset ---------- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100dvh;transition:background .3s,color .3s}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:.95rem;font-weight:600}
+.muted{color:var(--text-muted)}
+svg.icon{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+
+/* ---------- Layout ---------- */
+.app-body{display:flex;min-height:100dvh}
+.sidebar{width:var(--sidebar-w);background:var(--navy);color:#CBD5E1;display:flex;flex-direction:column;padding:24px 16px;position:fixed;inset:0 auto 0 0;z-index:40;transition:transform .25s ease}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 8px 24px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:20px}
+.brand-mark{width:44px;height:44px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem;letter-spacing:.04em;box-shadow:var(--shadow-md);flex-shrink:0}
+.brand-text{font-weight:700;color:#fff;font-size:.95rem}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1;overflow-y:auto}
+.nav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radius-sm);color:#CBD5E1;font-size:.9rem;font-weight:500;background:none;border:none;cursor:pointer;width:100%;text-align:left;transition:background var(--transition),color var(--transition);text-decoration:none}
+.nav-link:hover{background:rgba(255,255,255,.08);color:#fff;text-decoration:none}
+.nav-link.active{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.35)}
+.sidebar-footer{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+
+.app-main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-width:0}
+
+.topbar{height:var(--topbar-h);display:flex;align-items:center;gap:16px;padding:0 28px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;transition:background .3s,border-color .3s}
+.search-box{flex:1;max-width:520px;position:relative;display:flex;align-items:center}
+.search-box svg{position:absolute;left:14px;color:var(--text-muted);pointer-events:none;width:18px;height:18px}
+.search-box input{width:100%;padding:10px 14px 10px 42px;border:1.5px solid var(--border);border-radius:999px;background:var(--grey-light);font-size:.9rem;outline:none;transition:border-color var(--transition),background var(--transition)}
+.search-box input:focus{border-color:var(--blue);background:var(--surface)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.status-badge{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:500;color:var(--text-muted);padding:6px 12px;background:var(--grey-light);border-radius:999px}
+.status-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+
+.content{padding:28px;display:flex;flex-direction:column;gap:24px;max-width:1300px;width:100%;margin:0 auto}
+.welcome h1{margin-bottom:4px}
+.welcome .muted{font-size:.92rem}
+
+/* ---------- Stats ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat-card{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);transition:transform var(--transition),box-shadow var(--transition)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-icon{width:46px;height:46px;border-radius:var(--radius-md);display:grid;place-items:center;color:#fff;flex-shrink:0}
+.stat-icon.blue{background:linear-gradient(135deg,var(--blue),#3B82F6)}
+.stat-icon.indigo{background:linear-gradient(135deg,#4F46E5,#6366F1)}
+.stat-icon.green{background:linear-gradient(135deg,var(--green),#22C55E)}
+.stat-icon.slate{background:linear-gradient(135deg,var(--grey-dark),#475569)}
+.stat-value{font-size:1.55rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.stat-label{font-size:.8rem;color:var(--text-muted);font-weight:500}
+
+/* ---------- Panels ---------- */
+.dashboard-columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm)}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.panel-header h2{font-size:1rem}
+.link-muted{font-size:.82rem;font-weight:500;color:var(--text-muted);cursor:pointer}
+.link-muted:hover{color:var(--blue);text-decoration:none}
+
+.empty-state{font-size:.88rem;color:var(--text-muted);text-align:center;padding:28px 12px;background:var(--grey-light);border-radius:var(--radius-sm);border:1px dashed var(--border)}
+
+/* ---------- Cards ---------- */
+.subject-card{display:flex;gap:12px;padding:14px;border-radius:var(--radius-md);background:var(--grey-light);border-left:4px solid var(--blue);cursor:pointer;transition:transform var(--transition),background var(--transition);margin-bottom:10px}
+.subject-card:hover{transform:translateY(-1px);background:var(--hover)}
+.subject-card .sc-body{flex:1;min-width:0}
+.subject-card .sc-title{font-weight:700;font-size:.92rem;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subject-card .sc-meta{font-size:.75rem;color:var(--text-muted)}
+.subject-card .sc-count{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+
+.note-card{display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius-md);background:var(--grey-light);cursor:pointer;transition:background var(--transition);margin-bottom:8px}
+.note-card:hover{background:var(--hover)}
+.note-card .nc-body{flex:1;min-width:0}
+.note-card .nc-title{font-weight:600;font-size:.9rem;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.note-card .nc-preview{font-size:.78rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.note-card .nc-meta{font-size:.72rem;color:var(--text-muted);margin-top:4px}
+.star-icon{color:var(--amber);width:14px;height:14px}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:none;border-radius:var(--radius-sm);font-weight:600;font-size:.88rem;cursor:pointer;transition:background var(--transition),transform var(--transition),box-shadow var(--transition);text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.btn-primary:hover{background:var(--blue-hover);text-decoration:none}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--hover);text-decoration:none}
+.btn-danger{background:var(--red);color:#fff}
+.btn-danger:hover{background:#B91C1C;text-decoration:none}
+.btn-sm{padding:7px 12px;font-size:.8rem}
+.btn-block{width:100%}
+
+.icon-btn{background:none;border:none;cursor:pointer;padding:8px;border-radius:var(--radius-sm);display:inline-grid;place-items:center;color:var(--text);transition:background var(--transition),color var(--transition)}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn.danger{color:var(--red)}
+.icon-btn.danger:hover{background:rgba(220,38,38,.1)}
+
+/* ---------- Forms ---------- */
+.form{display:flex;flex-direction:column;gap:14px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--text-muted)}
+.form input,.form textarea,.form select{padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font-size:.9rem;font-weight:400;color:var(--text);outline:none;transition:border-color var(--transition),box-shadow var(--transition);font-family:inherit}
+.form input:focus,.form textarea:focus,.form select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.form textarea{resize:vertical;min-height:60px}
+.form-row.two-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.color-presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.color-swatch{width:32px;height:32px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform var(--transition),border-color var(--transition)}
+.color-swatch:hover{transform:scale(1.1)}
+.color-swatch.active{border-color:var(--text);transform:scale(1.1)}
+.color-picker{width:36px;height:32px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;padding:2px}
+
+/* ---------- Modal ---------- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,33,61,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px;z-index:100;animation:fadeIn .2s ease}
+.modal{background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:fadeUp .25s ease}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
+.modal-body{padding:20px 24px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* ---------- Note Editor ---------- */
+.editor-page{display:flex;flex-direction:column;gap:16px;max-width:900px;width:100%;margin:0 auto}
+.editor-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.editor-header-actions{display:flex;gap:4px}
+.editor-subject{font-size:.85rem;color:var(--text-muted);font-weight:500;display:flex;align-items:center;gap:8px}
+.editor-subject .sub-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.note-title-input{width:100%;border:none;outline:none;background:transparent;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;color:var(--text);padding:4px 0;font-family:inherit}
+.save-status{font-size:.75rem;color:var(--text-muted);height:16px;transition:color var(--transition)}
+.save-status.saving{color:var(--amber)}
+.save-status.saved{color:var(--green)}
+
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:2px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);position:sticky;top:var(--topbar-h);z-index:10}
+.tb-btn{background:none;border:none;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--text);display:inline-grid;place-items:center;transition:background var(--transition),color var(--transition);font-size:.8rem;font-weight:600}
+.tb-btn:hover{background:var(--hover)}
+.tb-btn.active{background:var(--blue);color:#fff}
+.tb-sep{width:1px;background:var(--border);margin:4px 4px}
+
+.note-content{min-height:320px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);outline:none;font-size:.95rem;line-height:1.7;color:var(--text);overflow-wrap:break-word}
+.note-content:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.note-content h1{font-size:1.6rem;margin:16px 0 8px;font-weight:800}
+.note-content h2{font-size:1.3rem;margin:14px 0 6px;font-weight:700}
+.note-content h3{font-size:1.1rem;margin:12px 0 4px;font-weight:700}
+.note-content p{margin:8px 0}
+.note-content ul,.note-content ol{margin:8px 0;padding-left:24px}
+.note-content a{color:var(--blue);text-decoration:underline}
+.note-content:empty::before{content:attr(data-placeholder);color:var(--text-muted);pointer-events:none}
+
+/* ---------- Attachments ---------- */
+.attachments-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px}
+.attachments-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.attachments-header h3{font-size:.9rem}
+.attachments-actions{display:flex;gap:8px}
+.attachments-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.attachment-item{background:var(--grey-light);border-radius:var(--radius-sm);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.attachment-img{width:100%;height:140px;object-fit:cover;cursor:zoom-in;display:block;background:#000}
+.attachment-pdf{display:flex;flex-direction:column;align-items:center;justify-content:center;height:140px;background:linear-gradient(135deg,#FEE2E2,#FECACA);color:#991B1B;gap:8px;padding:12px;text-align:center;font-size:.78rem;font-weight:600;word-break:break-word}
+.attachment-pdf svg{width:36px;height:36px}
+.attachment-caption{font-size:.75rem;padding:6px 8px;border:none;background:transparent;color:var(--text-muted);width:100%;outline:none;font-family:inherit}
+.attachment-caption:focus{background:var(--surface);color:var(--text)}
+.attachment-tools{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity var(--transition)}
+.attachment-item:hover .attachment-tools{opacity:1}
+.attachment-tools button{width:26px;height:26px;border-radius:50%;background:rgba(20,33,61,.8);color:#fff;border:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.attachment-tools button:hover{background:var(--red)}
+.attachment-tools svg{width:14px;height:14px}
+.attachment-downloads{padding:6px 8px;display:flex;gap:6px;border-top:1px solid var(--border)}
+
+/* ---------- Image viewer ---------- */
+.img-viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);display:grid;place-items:center;z-index:200;cursor:zoom-out;padding:20px}
+.img-viewer img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6);border-radius:8px}
+.img-viewer .close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.15);color:#fff;border:none;width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+
+/* ---------- Toast ---------- */
+.toast-root{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:500;box-shadow:var(--shadow-lg);animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards}
+
+/* ---------- Bottom nav ---------- */
+.mobile-only{display:none}
+
+/* ---------- Filters bar ---------- */
+.filters-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.chip{padding:7px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:.8rem;font-weight:600;cursor:pointer;transition:all var(--transition)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ---------- Animations ---------- */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastOut{to{opacity:0;transform:translate(-50%,20px)}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1024px){
+  .dashboard-columns{grid-template-columns:1fr}
+  .content{padding:22px}
+  .topbar{padding:0 20px}
+}
+@media (max-width:768px){
+  :root{--sidebar-w:280px}
+  .sidebar{transform:translateX(-100%);box-shadow:var(--shadow-lg)}
+  .sidebar.open{transform:translateX(0)}
+  .app-main{margin-left:0;padding-bottom:calc(var(--bottom-h) + 8px)}
+  .topbar{padding:0 14px;gap:8px}
+  .search-box{max-width:none}
+  .search-box input{font-size:.85rem;padding:9px 12px 9px 38px}
+  .status-badge{padding:5px 8px;font-size:.7rem}
+  .status-badge span:last-child{display:none}
+  .content{padding:16px 14px;gap:16px}
+  .welcome h1{font-size:1.3rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat-card{padding:12px;gap:10px;border-radius:var(--radius-md)}
+  .stat-icon{width:38px;height:38px;border-radius:var(--radius-sm)}
+  .stat-icon svg{width:18px;height:18px}
+  .stat-value{font-size:1.2rem}
+  .stat-label{font-size:.7rem}
+  .panel{padding:14px}
+  .mobile-only{display:flex}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--bottom-h);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+  .bottom-link{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.62rem;font-weight:500;color:var(--text-muted);text-decoration:none;padding:6px 10px;border-radius:var(--radius-sm);background:none;border:none;cursor:pointer}
+  .bottom-link svg{width:22px;height:22px}
+  .bottom-link.active{color:var(--blue)}
+  .bottom-link:hover{text-decoration:none;background:var(--hover)}
+
+  .editor-toolbar{position:static}
+  .form-row.two-cols{grid-template-columns:1fr}
+  .note-title-input{font-size:1.3rem}
+  .attachments-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .attachment-img,.attachment-pdf{height:110px}
+}
+@media (max-width:380px){.stats-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="app-body">
+
+<aside id="sidebar" class="sidebar" aria-label="Navigation principale">
+  <div class="sidebar-brand">
+    <div class="brand-mark">UNH</div>
+    <div class="brand-text">Notes Hub</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebar-nav"></nav>
+  <div class="sidebar-footer" id="sidebar-footer"></div>
+</aside>
+
+<div class="app-main">
+  <header class="topbar">
+    <button id="open-sidebar" class="icon-btn mobile-only" aria-label="Menu"></button>
+    <div class="search-box">
+      <input type="search" id="global-search" placeholder="Rechercher matière ou note…" aria-label="Recherche globale">
+    </div>
+    <div class="topbar-right">
+      <div class="status-badge" title="Toutes les données sont stockées localement sur cet appareil">
+        <span class="dot"></span><span>Local</span>
+      </div>
+    </div>
+  </header>
+  <main class="content" id="content"></main>
+</div>
+
+<nav class="bottom-nav mobile-only" id="bottom-nav"></nav>
+<div id="modal-root"></div>
+<div class="toast-root" id="toast-root"></div>
+
+<script>
+/* ============================================================
+   UNIVERSITY NOTES HUB — Application offline pure
+   ============================================================ */
+'use strict';
+
+/* ---------- Icônes SVG (inline, aucune dépendance) ---------- */
+const ICONS = {
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+  menu:'<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  arrowLeft:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  printer:'<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  bold:'<path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/>',
+  italic:'<line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/>',
+  underline:'<path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/>',
+  list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  listOrdered:'<line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+};
+
+function icon(name, size = 20) {
+  return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+}
+
+/* ---------- Helpers ---------- */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function stripHtml(html) { const d = document.createElement('div'); d.innerHTML = html || ''; return (d.textContent || '').trim(); }
+function sanitizeHtml(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html || '';
+  d.querySelectorAll('script,style,iframe,object,embed').forEach(el => el.remove());
+  d.querySelectorAll('*').forEach(el => {
+    [...el.attributes].forEach(a => {
+      if (a.name.startsWith('on')) el.removeAttribute(a.name);
+      if ((a.name === 'href' || a.name === 'src') && a.value.trim().toLowerCase().startsWith('javascript:')) el.removeAttribute(a.name);
+    });
+  });
+  return d.innerHTML;
+}
+function formatDate(ts) {
+  const d = new Date(ts), now = new Date(), diff = now - d;
+  if (diff < 60000) return "à l'instant";
+  if (diff < 3600000) return `il y a ${Math.floor(diff/60000)} min`;
+  if (diff < 86400000) return `il y a ${Math.floor(diff/3600000)} h`;
+  if (diff < 604800000) return `il y a ${Math.floor(diff/86400000)} j`;
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toast-root').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ---------- IndexedDB ---------- */
+const DB = {
+  db: null,
+  async open() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open('unh_local', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('subjects')) {
+          const s = db.createObjectStore('subjects', { keyPath: 'id' });
+          s.createIndex('updatedAt', 'updatedAt');
+        }
+        if (!db.objectStoreNames.contains('notes')) {
+          const n = db.createObjectStore('notes', { keyPath: 'id' });
+          n.createIndex('subjectId', 'subjectId');
+          n.createIndex('updatedAt', 'updatedAt');
+        }
+        if (!db.objectStoreNames.contains('attachments')) {
+          const a = db.createObjectStore('attachments', { keyPath: 'id' });
+          a.createIndex('noteId', 'noteId');
+          a.createIndex('type', 'type');
+        }
+        if (!db.objectStoreNames.contains('settings')) {
+          db.createObjectStore('settings', { keyPath: 'key' });
+        }
+      };
+      req.onsuccess = (e) => { this.db = e.target.result; res(this.db); };
+      req.onerror = (e) => rej(e.target.error);
+    });
+  },
+  _tx(store, mode) { return this.db.transaction(store, mode).objectStore(store); },
+  async get(store, key) { return new Promise((res, rej) => { const r = this._tx(store,'readonly').get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async getAll(store) { return new Promise((res, rej) => { const r = this._tx(store,'readonly').getAll(); r.onsuccess = () => res(r.result||[]); r.onerror = () => rej(r.error); }); },
+  async getAllByIndex(store, index, value) { return new Promise((res, rej) => { const r = this._tx(store,'readonly').index(index).getAll(value); r.onsuccess = () => res(r.result||[]); r.onerror = () => rej(r.error); }); },
+  async put(store, value) { return new Promise((res, rej) => { const r = this._tx(store,'readwrite').put(value); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async delete(store, key) { return new Promise((res, rej) => { const r = this._tx(store,'readwrite').delete(key); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); },
+  async clear(store) { return new Promise((res, rej) => { const r = this._tx(store,'readwrite').clear(); r.onsuccess = () => res(); r.onerror = () => rej(r.error); }); }
+};
+
+/* ---------- Theme ---------- */
+async function loadTheme() {
+  const setting = await DB.get('settings', 'theme');
+  const pref = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(setting?.value || pref);
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('sidebar-footer').innerHTML = `
+    <button class="nav-link" id="theme-btn">
+      ${icon(t === 'dark' ? 'sun' : 'moon')}<span>${t === 'dark' ? 'Mode clair' : 'Mode sombre'}</span>
+    </button>`;
+  document.getElementById('theme-btn').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    DB.put('settings', { key: 'theme', value: next });
+  });
+}
+
+/* ---------- Router ---------- */
+function parseHash() {
+  const h = (location.hash || '#/dashboard').replace(/^#/, '');
+  const parts = h.split('/').filter(Boolean);
+  if (parts[0] === 'subject' && parts[1]) return { view: 'subject', id: parts[1] };
+  if (parts[0] === 'note' && parts[1]) return { view: 'note', id: parts[1] };
+  return { view: parts[0] || 'dashboard' };
+}
+function navigate(path) { location.hash = path; }
+
+/* ---------- Nav ---------- */
+const NAV = [
+  { view: 'dashboard', label: 'Tableau de bord', icon: 'home', path: '/dashboard' },
+  { view: 'subjects', label: 'Matières', icon: 'book', path: '/subjects' },
+  { view: 'notes', label: 'Notes', icon: 'file', path: '/notes' },
+  { view: 'favorites', label: 'Favoris', icon: 'star', path: '/favorites' },
+  { view: 'archive', label: 'Archive', icon: 'archive', path: '/archive' },
+  { view: 'settings', label: 'Paramètres', icon: 'settings', path: '/settings' }
+];
+
+function renderNav(route) {
+  const activeView = route.view === 'subject' ? 'subjects' : route.view === 'note' ? 'notes' : route.view;
+  document.getElementById('sidebar-nav').innerHTML = NAV.map(n =>
+    `<a class="nav-link${activeView === n.view ? ' active' : ''}" href="#${n.path}">${icon(n.icon)}<span>${n.label}</span></a>`
+  ).join('');
+
+  const bottomItems = NAV.filter(n => ['dashboard','subjects','notes','favorites','settings'].includes(n.view));
+  document.getElementById('bottom-nav').innerHTML = bottomItems.map(n => {
+    const labels = { dashboard:'Accueil', subjects:'Matières', notes:'Notes', favorites:'Favoris', settings:'Réglages' };
+    return `<a class="bottom-link${activeView === n.view ? ' active' : ''}" href="#${n.path}">${icon(n.icon, 22)}<span>${labels[n.view]}</span></a>`;
+  }).join('');
+}
+
+/* ---------- Render dispatcher ---------- */
+async function render() {
+  const route = parseHash();
+  renderNav(route);
+  const content = document.getElementById('content');
+  content.innerHTML = '<p class="empty-state">Chargement…</p>';
+  try {
+    if (route.view === 'dashboard') await renderDashboard(content);
+    else if (route.view === 'subjects') await renderSubjects(content);
+    else if (route.view === 'subject') await renderSubjectDetail(content, route.id);
+    else if (route.view === 'notes') await renderNotesView(content);
+    else if (route.view === 'note') await renderNoteEditor(content, route.id);
+    else if (route.view === 'favorites') await renderNotesView(content, { favorite: true });
+    else if (route.view === 'archive') await renderNotesView(content, { archived: true });
+    else if (route.view === 'settings') await renderSettings(content);
+    else await renderDashboard(content);
+  } catch (err) {
+    console.error(err);
+    content.innerHTML = `<div class="empty-state">Erreur : ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+async function renderDashboard(root) {
+  const [subjects, notes, attachments] = await Promise.all([
+    DB.getAll('subjects'), DB.getAll('notes'), DB.getAll('attachments')
+  ]);
+  const photos = attachments.filter(a => a.type === 'image');
+  const pdfs = attachments.filter(a => a.type === 'pdf');
+  const favorites = notes.filter(n => n.favorite && !n.archived);
+  const activeNotes = notes.filter(n => !n.archived);
+  const recentSubjects = [...subjects].sort((a,b) => b.updatedAt - a.updatedAt).slice(0, 4);
+  const recentNotes = [...activeNotes].sort((a,b) => b.updatedAt - a.updatedAt).slice(0, 5);
+
+  root.innerHTML = `
+    <section class="welcome">
+      <h1>Tableau de bord</h1>
+      <p class="muted">Vos données sont stockées localement sur cet appareil.</p>
+    </section>
+    <section class="stats-grid">
+      <article class="stat-card"><div class="stat-icon blue">${icon('book')}</div><div><p class="stat-value">${subjects.length}</p><p class="stat-label">Matières</p></div></article>
+      <article class="stat-card"><div class="stat-icon indigo">${icon('file')}</div><div><p class="stat-value">${activeNotes.length}</p><p class="stat-label">Notes</p></div></article>
+      <article class="stat-card"><div class="stat-icon green">${icon('image')}</div><div><p class="stat-value">${photos.length}</p><p class="stat-label">Photos</p></div></article>
+      <article class="stat-card"><div class="stat-icon slate">${icon('file')}</div><div><p class="stat-value">${pdfs.length}</p><p class="stat-label">PDF</p></div></article>
+    </section>
+    <div class="dashboard-columns">
+      <section class="panel">
+        <div class="panel-header"><h2>Matières récentes</h2><a class="link-muted" href="#/subjects">Tout voir</a></div>
+        ${recentSubjects.length ? recentSubjects.map(s => subjectCardHTML(s, notes)).join('') : '<p class="empty-state">Aucune matière. <a href="#/subjects">Créer votre première matière</a></p>'}
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>Dernières notes</h2><a class="link-muted" href="#/notes">Tout voir</a></div>
+        ${recentNotes.length ? recentNotes.map(n => noteCardHTML(n, subjects)).join('') : '<p class="empty-state">Aucune note. <a href="#/subjects">Créer une note depuis une matière</a></p>'}
+      </section>
+    </div>
+    <section class="panel">
+      <div class="panel-header"><h2>Notes favorites</h2><a class="link-muted" href="#/favorites">Tout voir</a></div>
+      ${favorites.length ? favorites.slice(0, 5).map(n => noteCardHTML(n, subjects)).join('') : '<p class="empty-state">Vos notes favorites apparaîtront ici.</p>'}
+    </section>
+  `;
+  bindCardClicks(root);
+}
+
+function subjectCardHTML(s, notes) {
+  const count = notes.filter(n => n.subjectId === s.id && !n.archived).length;
+  return `<div class="subject-card" style="border-left-color:${s.color}" data-nav="/subject/${s.id}">
+    <div class="sc-body">
+      <div class="sc-title">${escapeHtml(s.name)}</div>
+      <div class="sc-meta">${[s.code, s.semester, s.year].filter(Boolean).map(escapeHtml).join(' · ') || 'Sans code'}</div>
+      <div class="sc-count">${count} note${count > 1 ? 's' : ''}</div>
+    </div>
+  </div>`;
+}
+function noteCardHTML(n, subjects) {
+  const sub = subjects.find(s => s.id === n.subjectId);
+  const preview = stripHtml(n.content).slice(0, 120) || 'Note vide';
+  return `<div class="note-card" data-nav="/note/${n.id}">
+    <div class="nc-body">
+      <div class="nc-title">${n.favorite ? `<span class="star-icon">${icon('star', 14)}</span>` : ''}${escapeHtml(n.title || 'Sans titre')}</div>
+      <div class="nc-preview">${escapeHtml(preview)}</div>
+      <div class="nc-meta">${sub ? escapeHtml(sub.name) + ' · ' : ''}${formatDate(n.updatedAt)}</div>
+    </div>
+  </div>`;
+}
+function bindCardClicks(root) {
+  root.querySelectorAll('[data-nav]').forEach(el => {
+    el.addEventListener('click', () => navigate(el.dataset.nav));
+  });
+}
+
+/* ============================================================
+   SUBJECTS LIST
+   ============================================================ */
+async function renderSubjects(root) {
+  const subjects = await DB.getAll('subjects');
+  const notes = await DB.getAll('notes');
+  subjects.sort((a,b) => b.updatedAt - a.updatedAt);
+
+  root.innerHTML = `
+    <div class="panel-header" style="margin-bottom:0">
+      <h1>Matières</h1>
+      <button class="btn btn-primary" id="new-subject-btn">${icon('plus', 18)} Nouvelle matière</button>
+    </div>
+    ${subjects.length
+      ? `<div class="stats-grid" style="grid-template-columns:1fr">${subjects.map(s => subjectDetailCard(s, notes)).join('')}</div>`
+      : `<div class="empty-state">Aucune matière. Créez-en une pour commencer.</div>`}
+  `;
+  document.getElementById('new-subject-btn').addEventListener('click', () => showSubjectForm());
+  root.querySelectorAll('[data-edit-subject]').forEach(btn => btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const s = await DB.get('subjects', btn.dataset.editSubject);
+    showSubjectForm(s);
+  }));
+  root.querySelectorAll('[data-delete-subject]').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    confirmDeleteSubject(btn.dataset.deleteSubject);
+  }));
+  root.querySelectorAll('[data-subject]').forEach(el => el.addEventListener('click', () => navigate('/subject/' + el.dataset.subject)));
+}
+
+function subjectDetailCard(s, notes) {
+  const count = notes.filter(n => n.subjectId === s.id && !n.archived).length;
+  return `<article class="panel" data-subject="${s.id}" style="cursor:pointer;border-left:4px solid ${s.color}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="flex:1;min-width:0">
+        <h2 style="margin-bottom:4px">${escapeHtml(s.name)}</h2>
+        <p class="muted" style="font-size:.82rem">${[s.code, s.teacher, s.semester, s.year].filter(Boolean).map(escapeHtml).join(' · ') || 'Aucune information'}</p>
+        ${s.description ? `<p class="muted" style="font-size:.8rem;margin-top:6px">${escapeHtml(s.description)}</p>` : ''}
+        <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px;font-weight:600">${count} note${count > 1 ? 's' : ''}</p>
+      </div>
+      <div style="display:flex;gap:4px">
+        <button class="icon-btn" data-edit-subject="${s.id}" title="Modifier">${icon('edit', 18)}</button>
+        <button class="icon-btn danger" data-delete-subject="${s.id}" title="Supprimer">${icon('trash', 18)}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+async function confirmDeleteSubject(id) {
+  const subject = await DB.get('subjects', id);
+  if (!subject) return;
+  const notes = await DB.getAllByIndex('notes', 'subjectId', id);
+  const totalAttachments = (await DB.getAll('attachments')).filter(a => notes.some(n => n.id === a.noteId));
+  showModal(`
+    <div class="modal-header"><h2>Supprimer la matière ?</h2><button class="icon-btn" onclick="closeModal()">${icon('x')}</button></div>
+    <div class="modal-body">
+      <p>Vous êtes sur le point de supprimer <strong>${escapeHtml(subject.name)}</strong>, ses <strong>${notes.length} note(s)</strong> et <strong>${totalAttachments.length} pièce(s) jointe(s)</strong>.</p>
+      <p class="muted" style="margin-top:8px;font-size:.85rem">Cette action est irréversible.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button class="btn btn-danger" id="confirm-del-subject">Supprimer</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('confirm-del-subject').addEventListener('click', async () => {
+    for (const n of notes) {
+      const atts = await DB.getAllByIndex('attachments', 'noteId', n.id);
+      for (const a of atts) await DB.delete('attachments', a.id);
+      await DB.delete('notes', n.id);
+    }
+    await DB.delete('subjects', id);
+    closeModal();
+    toast('Matière supprimée');
+    if (parseHash().view === 'subject') navigate('/subjects');
+    else render();
+  });
+}
+
+/* ============================================================
+   SUBJECT DETAIL
+   ============================================================ */
+async function renderSubjectDetail(root, subjectId) {
+  const subject = await DB.get('subjects', subjectId);
+  if (!subject) { navigate('/subjects'); return; }
+  const notes = (await DB.getAllByIndex('notes', 'subjectId', subjectId)).filter(n => !n.archived);
+
+  root.innerHTML = `
+    <div class="editor-header">
+      <button class="btn btn-ghost" onclick="navigate('/subjects')">${icon('arrowLeft', 18)} Matières</button>
+      <div style="display:flex;gap:4px">
+        <button class="icon-btn" id="edit-subj">${icon('edit', 18)}</button>
+        <button class="icon-btn danger" id="del-subj">${icon('trash', 18)}</button>
+      </div>
+    </div>
+    <div class="panel" style="border-left:4px solid ${subject.color}">
+      <h1 style="margin-bottom:6px">${escapeHtml(subject.name)}</h1>
+      <p class="muted" style="font-size:.85rem">${[subject.code, subject.teacher, subject.semester, subject.year].filter(Boolean).map(escapeHtml).join(' · ') || 'Aucune information'}</p>
+      ${subject.description ? `<p class="muted" style="font-size:.85rem;margin-top:10px">${escapeHtml(subject.description)}</p>` : ''}
+    </div>
+    <div class="panel-header" style="margin-bottom:0">
+      <h2>Notes (${notes.length})</h2>
+      <button class="btn btn-primary" id="new-note">${icon('plus', 18)} Nouvelle note</button>
+    </div>
+    ${notes.length
+      ? notes.sort((a,b) => b.updatedAt - a.updatedAt).map(n => noteCardHTML(n, [subject])).join('')
+      : '<div class="empty-state">Aucune note dans cette matière. Créez-en une.</div>'}
+  `;
+
+  document.getElementById('edit-subj').addEventListener('click', () => showSubjectForm(subject));
+  document.getElementById('del-subj').addEventListener('click', () => confirmDeleteSubject(subject.id));
+  document.getElementById('new-note').addEventListener('click', () => createNote(subject.id));
+  bindCardClicks(root);
+}
+
+async function createNote(subjectId) {
+  const note = {
+    id: uid(), subjectId, title: 'Sans titre', content: '',
+    favorite: false, archived: false, createdAt: Date.now(), updatedAt: Date.now()
+  };
+  await DB.put('notes', note);
+  navigate('/note/' + note.id);
+}
+
+/* ============================================================
+   NOTES LIST
+   ============================================================ */
+let notesFilters = { sort: 'updated', search: '' };
+async function renderNotesView(root, opts = {}) {
+  const [notes, subjects] = await Promise.all([DB.getAll('notes'), DB.getAll('subjects')]);
+  let filtered = notes;
+  if (opts.favorite) filtered = filtered.filter(n => n.favorite && !n.archived);
+  else if (opts.archived) filtered = filtered.filter(n => n.archived);
+  else filtered = filtered.filter(n => !n.archived);
+
+  if (notesFilters.search) {
+    const q = notesFilters.search.toLowerCase();
+    filtered = filtered.filter(n => (n.title + ' ' + stripHtml(n.content)).toLowerCase().includes(q));
+  }
+  if (notesFilters.sort === 'updated') filtered.sort((a,b) => b.updatedAt - a.updatedAt);
+  else if (notesFilters.sort === 'created') filtered.sort((a,b) => b.createdAt - a.createdAt);
+  else filtered.sort((a,b) => (a.title||'').localeCompare(b.title||''));
+
+  const title = opts.favorite ? 'Favoris' : opts.archived ? 'Archive' : 'Toutes les notes';
+
+  root.innerHTML = `
+    <div class="panel-header" style="margin-bottom:0">
+      <h1>${title}</h1>
+      ${!opts.favorite && !opts.archived ? `<button class="btn btn-primary" id="new-note-global">${icon('plus', 18)} Nouvelle note</button>` : ''}
+    </div>
+    <div class="filters-bar">
+      <input type="search" class="chip" placeholder="Filtrer…" id="local-search" value="${escapeHtml(notesFilters.search)}" style="border-radius:999px;padding:7px 14px;min-width:200px;border-color:var(--border);color:var(--text)">
+      <button class="chip${notesFilters.sort==='updated'?' active':''}" data-sort="updated">Récentes</button>
+      <button class="chip${notesFilters.sort==='created'?' active':''}" data-sort="created">Création</button>
+      <button class="chip${notesFilters.sort==='title'?' active':''}" data-sort="title">Titre</button>
+    </div>
+    ${filtered.length
+      ? filtered.map(n => noteCardHTML(n, subjects)).join('')
+      : '<div class="empty-state">Aucune note à afficher.</div>'}
+  `;
+
+  root.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+    notesFilters.sort = b.dataset.sort; render();
+  }));
+  document.getElementById('local-search')?.addEventListener('input', (e) => {
+    notesFilters.search = e.target.value;
+    clearTimeout(window._st);
+    window._st = setTimeout(render, 300);
+  });
+  document.getElementById('new-note-global')?.addEventListener('click', async () => {
+    if (!subjects.length) { toast('Créez d\'abord une matière'); navigate('/subjects'); return; }
+    pickSubject(subjects);
+  });
+  bindCardClicks(root);
+}
+
+function pickSubject(subjects) {
+  showModal(`
+    <div class="modal-header"><h2>Choisir une matière</h2><button class="icon-btn" onclick="closeModal()">${icon('x')}</button></div>
+    <div class="modal-body">
+      ${subjects.map(s => `<div class="subject-card" style="border-left-color:${s.color};margin-bottom:8px" data-pick="${s.id}"><div class="sc-body"><div class="sc-title">${escapeHtml(s.name)}</div><div class="sc-meta">${escapeHtml(s.code || '')}</div></div></div>`).join('')}
+    </div>
+  `);
+  document.querySelectorAll('[data-pick]').forEach(el => el.addEventListener('click', () => {
+    closeModal();
+    createNote(el.dataset.pick);
+  }));
+}
+
+/* ============================================================
+   NOTE EDITOR
+   ============================================================ */
+let currentNote = null;
+let currentSubject = null;
+let saveTimer = null;
+
+async function renderNoteEditor(root, noteId) {
+  const note = await DB.get('notes', noteId);
+  if (!note) { navigate('/notes'); return; }
+  const subject = await DB.get('subjects', note.subjectId);
+  const attachments = await DB.getAllByIndex('attachments', 'noteId', noteId);
+  currentNote = note;
+  currentSubject = subject;
+
+  root.innerHTML = `
+    <div class="editor-page">
+      <div class="editor-header">
+        <button class="btn btn-ghost" id="back-btn">${icon('arrowLeft', 18)} Retour</button>
+        <div class="editor-header-actions">
+          <button class="icon-btn" id="fav-btn" title="${note.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}" style="color:${note.favorite ? 'var(--amber)' : ''}">${icon('star', 18)}</button>
+          <button class="icon-btn" id="archive-btn" title="${note.archived ? 'Désarchiver' : 'Archiver'}">${icon('archive', 18)}</button>
+          <button class="icon-btn" id="print-btn" title="Imprimer / Exporter en PDF">${icon('printer', 18)}</button>
+          <button class="icon-btn danger" id="del-note-btn" title="Supprimer">${icon('trash', 18)}</button>
+        </div>
+      </div>
+      ${subject ? `<div class="editor-subject"><span class="sub-dot" style="background:${subject.color}"></span>${escapeHtml(subject.name)}</div>` : ''}
+      <input type="text" id="note-title" class="note-title-input" value="${escapeHtml(note.title)}" placeholder="Titre de la note">
+      <div class="save-status" id="save-status"></div>
+      <div class="editor-toolbar" id="toolbar">
+        ${tbBtn('bold', 'bold', 'Gras')}
+        ${tbBtn('italic', 'italic', 'Italique')}
+        ${tbBtn('underline', 'underline', 'Souligné')}
+        <span class="tb-sep"></span>
+        ${tbBtn('formatBlock:H1', '<span style="font-size:.75rem">H1</span>', 'Titre 1', true)}
+        ${tbBtn('formatBlock:H2', '<span style="font-size:.75rem">H2</span>', 'Titre 2', true)}
+        ${tbBtn('formatBlock:P', '<span style="font-size:.75rem">¶</span>', 'Paragraphe', true)}
+        <span class="tb-sep"></span>
+        ${tbBtn('insertUnorderedList', 'list', 'Liste à puces')}
+        ${tbBtn('insertOrderedList', 'listOrdered', 'Liste numérotée')}
+        <span class="tb-sep"></span>
+        <button class="tb-btn" data-cmd="foreColor" title="Couleur du texte" type="button">A<span style="color:#DC2626">■</span></button>
+        <button class="tb-btn" data-cmd="hiliteColor" title="Surligner" type="button" style="background:#FEF08A;color:#000">✎</button>
+        <span class="tb-sep"></span>
+        <button class="tb-btn" data-cmd="createLink" title="Lien" type="button">${icon('link', 16)}</button>
+        <button class="tb-btn" data-cmd="removeFormat" title="Effacer la mise en forme" type="button">⌫</button>
+      </div>
+      <div id="note-content" class="note-content" contenteditable="true" data-placeholder="Commencez à écrire votre cours…">${note.content || ''}</div>
+      <div class="attachments-section">
+        <div class="attachments-header">
+          <h3>Pièces jointes (${attachments.length})</h3>
+          <div class="attachments-actions">
+            <button class="btn btn-ghost btn-sm" id="add-photo">${icon('image', 16)} Photo</button>
+            <button class="btn btn-ghost btn-sm" id="add-camera">${icon('camera', 16)} Appareil photo</button>
+            <button class="btn btn-ghost btn-sm" id="add-pdf">${icon('file', 16)} PDF</button>
+          </div>
+        </div>
+        <div class="attachments-grid" id="attachments-grid">
+          ${attachments.length ? attachments.map(attachmentCardHTML).join('') : '<p class="empty-state" style="grid-column:1/-1">Aucune pièce jointe.</p>'}
+        </div>
+      </div>
+      <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" hidden multiple>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+      <input type="file" id="pdf-input" accept="application/pdf" hidden>
+    </div>
+  `;
+
+  bindEditorEvents(note, subject);
+  bindAttachmentEvents(note);
+}
+
+function tbBtn(cmd, content, title, rawHtml = false) {
+  const inner = rawHtml ? content : icon(content, 16);
+  return `<button class="tb-btn" data-cmd="${cmd}" title="${title}" type="button">${inner}</button>`;
+}
+
+function attachmentCardHTML(a) {
+  const isImg = a.type === 'image';
+  const body = isImg
+    ? `<img class="attachment-img" src="${a.data}" alt="${escapeHtml(a.caption || 'Photo')}" data-zoom="${a.id}">`
+    : `<div class="attachment-pdf">${icon('file', 36)}<div>${escapeHtml(a.name)}</div></div>`;
+  return `<div class="attachment-item" data-att="${a.id}">
+    <div class="attachment-tools">
+      <button data-replace="${a.id}" title="Remplacer">${icon('upload', 14)}</button>
+      <button data-del-att="${a.id}" title="Supprimer">${icon('x', 14)}</button>
+    </div>
+    ${body}
+    <input class="attachment-caption" type="text" placeholder="Légende…" value="${escapeHtml(a.caption || '')}" data-caption="${a.id}">
+    <div class="attachment-downloads">
+      <a class="btn btn-ghost btn-sm" href="${a.data}" download="${escapeHtml(a.name)}" style="flex:1;font-size:.72rem;padding:5px 8px">${icon('download', 14)} Télécharger</a>
+      ${!isImg ? `<button class="btn btn-ghost btn-sm" data-view-pdf="${a.id}" style="font-size:.72rem;padding:5px 8px">${icon('eye', 14)}</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function bindEditorEvents(note, subject) {
+  const titleInput = document.getElementById('note-title');
+  const contentEl = document.getElementById('note-content');
+  const statusEl = document.getElementById('save-status');
+
+  const scheduleSave = () => {
+    statusEl.textContent = 'Enregistrement…';
+    statusEl.className = 'save-status saving';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNoteNow, 700);
+  };
+
+  window.saveNoteNow = async () => {
+    if (!currentNote) return;
+    currentNote.title = titleInput.value.trim() || 'Sans titre';
+    currentNote.content = sanitizeHtml(contentEl.innerHTML);
+    currentNote.updatedAt = Date.now();
+    await DB.put('notes', currentNote);
+    statusEl.textContent = 'Enregistré';
+    statusEl.className = 'save-status saved';
+    setTimeout(() => { if (statusEl.textContent === 'Enregistré') statusEl.textContent = ''; }, 2000);
+  };
+
+  titleInput.addEventListener('input', scheduleSave);
+  contentEl.addEventListener('input', scheduleSave);
+
+  // Boutons toolbar
+  document.querySelectorAll('#toolbar .tb-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const cmd = btn.dataset.cmd;
+      contentEl.focus();
+      document.execCommand('styleWithCSS', false, true);
+      if (cmd === 'foreColor') {
+        const color = prompt('Couleur (ex: #DC2626, red, blue) :', '#DC2626');
+        if (color) document.execCommand('foreColor', false, color);
+      } else if (cmd === 'hiliteColor') {
+        const color = prompt('Surlignage (ex: #FEF08A, yellow) :', '#FEF08A');
+        if (color) document.execCommand('hiliteColor', false, color);
+      } else if (cmd === 'createLink') {
+        const url = prompt('URL du lien :', 'https://');
+        if (url) document.execCommand('createLink', false, url);
+      } else if (cmd.startsWith('formatBlock:')) {
+        document.execCommand('formatBlock', false, cmd.split(':')[1]);
+      } else {
+        document.execCommand(cmd, false, null);
+      }
+      scheduleSave();
+    });
+  });
+
+  // Favori, archive, suppression
+  document.getElementById('fav-btn').addEventListener('click', async () => {
+    currentNote.favorite = !currentNote.favorite;
+    currentNote.updatedAt = Date.now();
+    await DB.put('notes', currentNote);
+    toast(currentNote.favorite ? 'Ajouté aux favoris' : 'Retiré des favoris');
+    render();
+  });
+
+  document.getElementById('archive-btn').addEventListener('click', async () => {
+    currentNote.archived = !currentNote.archived;
+    currentNote.updatedAt = Date.now();
+    await DB.put('notes', currentNote);
+    toast(currentNote.archived ? 'Note archivée' : 'Note désarchivée');
+    render();
+  });
+
+  document.getElementById('del-note-btn').addEventListener('click', () => confirmDeleteNote(note.id));
+
+  document.getElementById('back-btn').addEventListener('click', async () => {
+    await saveNoteNow();
+    if (subject) navigate('/subject/' + subject.id);
+    else navigate('/notes');
+  });
+
+  document.getElementById('print-btn').addEventListener('click', () => printNote());
+}
+
+async function confirmDeleteNote(id) {
+  showModal(`
+    <div class="modal-header"><h2>Supprimer la note ?</h2><button class="icon-btn" onclick="closeModal()">${icon('x')}</button></div>
+    <div class="modal-body">
+      <p>La note et ses pièces jointes seront définitivement supprimées.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+        <button class="btn btn-danger" id="confirm-del">Supprimer</button>
+      </div>
+    </div>
+  `);
+  document.getElementById('confirm-del').addEventListener('click', async () => {
+    const atts = await DB.getAllByIndex('attachments', 'noteId', id);
+    for (const a of atts) await DB.delete('attachments', a.id);
+    await DB.delete('notes', id);
+    currentNote = null;
+    closeModal();
+    toast('Note supprimée');
+    if (currentSubject) navigate('/subject/' + currentSubject.id);
+    else navigate('/notes');
+  });
+}
+
+/* ============================================================
+   ATTACHMENTS
+   ============================================================ */
+function bindAttachmentEvents(note) {
+  document.getElementById('add-photo').addEventListener('click', () => document.getElementById('photo-input').click());
+  document.getElementById('add-camera').addEventListener('click', () => document.getElementById('camera-input').click());
+  document.getElementById('add-pdf').addEventListener('click', () => document.getElementById('pdf-input').click());
+
+  document.getElementById('photo-input').addEventListener('change', async (e) => {
+    for (const file of e.target.files) await addAttachment(note.id, file, 'image');
+    e.target.value = '';
+    await refreshAttachments(note.id);
+  });
+  document.getElementById('camera-input').addEventListener('change', async (e) => {
+    if (e.target.files[0]) await addAttachment(note.id, e.target.files[0], 'image');
+    e.target.value = '';
+    await refreshAttachments(note.id);
+  });
+  document.getElementById('pdf-input').addEventListener('change', async (e) => {
+    if (e.target.files[0]) await addAttachment(note.id, e.target.files[0], 'pdf');
+    e.target.value = '';
+    await refreshAttachments(note.id);
+  });
+
+  // Délégation pour captions, zoom, remplace, suppression
+  const grid = document.getElementById('attachments-grid');
+  grid.addEventListener('input', async (e) => {
+    const capId = e.target.dataset.caption;
+    if (!capId) return;
+    const att = await DB.get('attachments', capId);
+    if (att) { att.caption = e.target.value; await DB.put('attachments', att); }
+  });
+  grid.addEventListener('click', async (e) => {
+    const zoomId = e.target.closest('[data-zoom]')?.dataset.zoom;
+    if (zoomId) { const att = await DB.get('attachments', zoomId); if (att) openImageViewer(att); return; }
+
+    const delId = e.target.closest('[data-del-att]')?.dataset.delAtt;
+    if (delId) { await DB.delete('attachments', delId); await refreshAttachments(note.id); return; }
+
+    const viewId = e.target.closest('[data-view-pdf]')?.dataset.viewPdf;
+    if (viewId) { const att = await DB.get('attachments', viewId); if (att) window.open(att.data, '_blank'); return; }
+
+    const replaceId = e.target.closest('[data-replace]')?.dataset.replace;
+    if (replaceId) {
+      const att = await DB.get('attachments', replaceId);
+      if (!att) return;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = att.type === 'image' ? 'image/*' : 'application/pdf';
+      input.onchange = async () => {
+        const file = input.files[0];
+        if (!file) return;
+        const data = att.type === 'image' ? await compressImage(file) : await readAsDataURL(file);
+        att.data = data;
+        att.name = file.name;
+        await DB.put('attachments', att);
+        await refreshAttachments(note.id);
+        toast('Fichier remplacé');
+      };
+      input.click();
+    }
+  });
+}
+
+async function addAttachment(noteId, file, type) {
+  const MAX_PDF = 20 * 1024 * 1024;
+  if (type === 'pdf' && file.size > MAX_PDF) { toast('PDF trop lourd (max 20 Mo)'); return; }
+  const data = type === 'image' ? await compressImage(file) : await readAsDataURL(file);
+  const att = {
+    id: uid(), noteId, type, name: file.name,
+    mimeType: file.type, caption: '',
+    data, createdAt: Date.now()
+  };
+  await DB.put('attachments', att);
+}
+
+function readAsDataURL(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function compressImage(file, maxDim = 1600, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = () => {
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+          else { width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function refreshAttachments(noteId) {
+  const attachments = await DB.getAllByIndex('attachments', 'noteId', noteId);
+  const grid = document.getElementById('attachments-grid');
+  if (!grid) return;
+  grid.innerHTML = attachments.length ? attachments.map(attachmentCardHTML).join('') : '<p class="empty-state" style="grid-column:1/-1">Aucune pièce jointe.</p>';
+  const h3 = document.querySelector('.attachments-header h3');
+  if (h3) h3.textContent = `Pièces jointes (${attachments.length})`;
+}
+
+function openImageViewer(att) {
+  const el = document.createElement('div');
+  el.className = 'img-viewer';
+  el.innerHTML = `<button class="close">${icon('x', 24)}</button><img src="${att.data}" alt="${escapeHtml(att.caption || '')}">`;
+  el.addEventListener('click', () => el.remove());
+  document.body.appendChild(el);
+}
+
+/* ============================================================
+   PRINT / EXPORT PDF
+   ============================================================ */
+async function printNote() {
+  await saveNoteNow();
+  const atts = await DB.getAllByIndex('attachments', 'noteId', currentNote.id);
+  const images = atts.filter(a => a.type === 'image');
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>${escapeHtml(currentNote.title)}</title>
+  <style>
+    body{font-family:Georgia,'Times New Roman',serif;max-width:720px;margin:40px auto;padding:0 24px;color:#111;line-height:1.65;font-size:15px}
+    h1{font-size:26px;border-bottom:2px solid #2563EB;padding-bottom:10px;margin-bottom:8px}
+    .meta{color:#666;margin-bottom:28px;font-size:13px}
+    img{max-width:100%;height:auto;margin:16px 0;border-radius:6px}
+    figure{margin:16px 0}
+    .caption{font-style:italic;color:#666;font-size:12px;text-align:center;margin-top:4px}
+    h1,h2,h3{font-family:Inter,system-ui,sans-serif}
+    h2{font-size:20px;margin:20px 0 8px}
+    h3{font-size:17px;margin:16px 0 6px}
+    p{margin:8px 0}
+    ul,ol{padding-left:22px;margin:8px 0}
+    a{color:#2563EB}
+    @media print{body{margin:0;padding:0 12px}@page{margin:1.5cm}}
+  </style></head><body>
+    <h1>${escapeHtml(currentNote.title)}</h1>
+    <div class="meta">${currentSubject ? escapeHtml(currentSubject.name) + ' · ' : ''}${new Date(currentNote.updatedAt).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}</div>
+    <div>${currentNote.content || '<p><em>Note vide</em></p>'}</div>
+    ${images.map(a => `<figure><img src="${a.data}" alt="">${a.caption ? `<figcaption class="caption">${escapeHtml(a.caption)}</figcaption>` : ''}</figure>`).join('')}
+  </body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 400);
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+function showModal(html) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal-backdrop"><div class="modal">${html}</div></div>`;
+  root.querySelector('.modal-backdrop').addEventListener('click', (e) => {
+    if (e.target.classList.contains('modal-backdrop')) closeModal();
+  });
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+window.closeModal = closeModal;
+window.navigate = navigate;
+
+function showSubjectForm(subject = null) {
+  const isEdit = !!subject;
+  const s = subject || { name: '', code: '', teacher: '', semester: '', year: new Date().getFullYear() + '-' + (new Date().getFullYear() + 1), description: '', color: '#2563EB' };
+  const presets = ['#2563EB', '#16A34A', '#F59E0B', '#DC2626', '#8B5CF6', '#EC4899', '#0891B2', '#64748B'];
+
+  showModal(`
+    <div class="modal-header">
+      <h2>${isEdit ? 'Modifier la matière' : 'Nouvelle matière'}</h2>
+      <button class="icon-btn" onclick="closeModal()">${icon('x')}</button>
+    </div>
+    <div class="modal-body">
+      <form class="form" id="subject-form">
+        <label>Nom de la matière *<input type="text" name="name" required maxlength="100" value="${escapeHtml(s.name)}" placeholder="ex : Analyse Mathématique"></label>
+        <div class="form-row two-cols">
+          <label>Code<input type="text" name="code" maxlength="20" value="${escapeHtml(s.code)}" placeholder="ex : MATH101"></label>
+          <label>Enseignant<input type="text" name="teacher" maxlength="100" value="${escapeHtml(s.teacher)}"></label>
+        </div>
+        <div class="form-row two-cols">
+          <label>Semestre<input type="text" name="semester" maxlength="20" value="${escapeHtml(s.semester)}" placeholder="ex : S1"></label>
+          <label>Année<input type="text" name="year" maxlength="20" value="${escapeHtml(s.year)}"></label>
+        </div>
+        <label>Description<textarea name="description" rows="2" maxlength="500">${escapeHtml(s.description)}</textarea></label>
+        <label>Couleur
+          <div class="color-presets" id="color-presets">
+            ${presets.map(c => `<button type="button" class="color-swatch${c === s.color ? ' active' : ''}" data-color="${c}" style="background:${c}"></button>`).join('')}
+            <input type="color" name="color" value="${s.color}" class="color-picker">
+          </div>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">${isEdit ? 'Enregistrer' : 'Créer'}</button>
+        </div>
+      </form>
+    </div>
+  `);
+
+  document.querySelectorAll('.color-swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector('[name="color"]').value = btn.dataset.color;
+    });
+  });
+
+  document.getElementById('subject-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = (fd.get('name') || '').trim();
+    if (!name) return;
+    const data = {
+      id: s.id || uid(),
+      name,
+      code: (fd.get('code') || '').trim(),
+      teacher: (fd.get('teacher') || '').trim(),
+      semester: (fd.get('semester') || '').trim(),
+      year: (fd.get('year') || '').trim(),
+      description: (fd.get('description') || '').trim(),
+      color: fd.get('color'),
+      createdAt: s.createdAt || Date.now(),
+      updatedAt: Date.now()
+    };
+    await DB.put('subjects', data);
+    closeModal();
+    toast(isEdit ? 'Matière modifiée' : 'Matière créée');
+    render();
+  });
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+async function renderSettings(root) {
+  const [subjects, notes, attachments] = await Promise.all([
+    DB.getAll('subjects'), DB.getAll('notes'), DB.getAll('attachments')
+  ]);
+  const totalSize = JSON.stringify({ subjects, notes, attachments }).length;
+  const sizeMB = (totalSize / (1024 * 1024)).toFixed(2);
+
+  root.innerHTML = `
+    <section class="panel">
+      <h1 style="margin-bottom:8px">Paramètres</h1>
+      <p class="muted" style="font-size:.88rem">Vos données sont stockées uniquement dans IndexedDB sur cet appareil. Exportez régulièrement une sauvegarde.</p>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-bottom:12px">Données locales</h2>
+      <p class="muted" style="font-size:.85rem;margin-bottom:12px">
+        ${subjects.length} matière(s) · ${notes.length} note(s) · ${attachments.length} pièce(s) jointe(s) · ≈ ${sizeMB} Mo
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="export-backup">${icon('download', 18)} Exporter la sauvegarde (JSON)</button>
+        <button class="btn btn-ghost" id="import-backup">${icon('upload', 18)} Restaurer une sauvegarde</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" hidden>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-bottom:12px">Thème</h2>
+      <p class="muted" style="font-size:.85rem;margin-bottom:12px">Vous pouvez basculer entre mode clair et mode sombre à tout moment.</p>
+      <button class="btn btn-ghost" id="theme-switch">${icon('moon', 18)} Changer de thème</button>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-bottom:12px;color:var(--red)">Zone dangereuse</h2>
+      <p class="muted" style="font-size:.85rem;margin-bottom:12px">Efface toutes les matières, notes, photos et PDF de cet appareil.</p>
+      <button class="btn btn-danger" id="wipe-all">${icon('trash', 18)} Tout effacer</button>
+    </section>
+  `;
+
+  document.getElementById('theme-switch').addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    DB.put('settings', { key: 'theme', value: next });
+    toast(next === 'dark' ? 'Mode sombre activé' : 'Mode clair activé');
+  });
+
+  document.getElementById('export-backup').addEventListener('click', async () => {
+    const data = {
+      version: 1, exportedAt: new Date().toISOString(),
+      subjects: await DB.getAll('subjects'),
+      notes: await DB.getAll('notes'),
+      attachments: await DB.getAll('attachments')
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `unh-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Sauvegarde téléchargée');
+  });
+
+  document.getElementById('import-backup').addEventListener('click', () => document.getElementById('import-file').click());
+  document.getElementById('import-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!Array.isArray(data.subjects) || !Array.isArray(data.notes)) throw new Error('Format invalide');
+      if (!confirm(`Restaurer ${data.subjects.length} matière(s), ${data.notes.length} note(s) et ${(data.attachments||[]).length} pièce(s) jointe(s) ?\n\nCela remplacera toutes vos données actuelles.`)) return;
+      await DB.clear('subjects'); await DB.clear('notes'); await DB.clear('attachments');
+      for (const s of data.subjects) await DB.put('subjects', s);
+      for (const n of data.notes) await DB.put('notes', n);
+      for (const a of (data.attachments || [])) await DB.put('attachments', a);
+      toast('Sauvegarde restaurée');
+      render();
+    } catch (err) {
+      toast('Erreur : ' + err.message);
+    }
+    e.target.value = '';
+  });
+
+  document.getElementById('wipe-all').addEventListener('click', () => {
+    showModal(`
+      <div class="modal-header"><h2>Effacer toutes les données ?</h2><button class="icon-btn" onclick="closeModal()">${icon('x')}</button></div>
+      <div class="modal-body">
+        <p>Cette action est <strong>irréversible</strong>. Toutes vos matières, notes et fichiers seront supprimés de cet appareil.</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal()">Annuler</button>
+          <button class="btn btn-danger" id="confirm-wipe">Tout effacer</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('confirm-wipe').addEventListener('click', async () => {
+      await DB.clear('subjects'); await DB.clear('notes'); await DB.clear('attachments');
+      closeModal(); toast('Données effacées'); render();
+    });
+  });
+}
+
+/* ============================================================
+   GLOBAL SEARCH
+   ============================================================ */
+document.getElementById('global-search').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  if (!q) { notesFilters.search = ''; return; }
+  notesFilters.search = q;
+  if (parseHash().view !== 'notes' && parseHash().view !== 'favorites' && parseHash().view !== 'archive') {
+    navigate('/notes');
+  } else {
+    render();
+  }
+});
+
+/* ============================================================
+   SIDEBAR MOBILE
+   ============================================================ */
+document.getElementById('open-sidebar').innerHTML = icon('menu', 22);
+document.getElementById('open-sidebar').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+document.addEventListener('click', (e) => {
+  const sb = document.getElementById('sidebar');
+  const btn = document.getElementById('open-sidebar');
+  if (sb.classList.contains('open') && !sb.contains(e.target) && !btn.contains(e.target)) sb.classList.remove('open');
+});
+document.getElementById('sidebar-nav').addEventListener('click', () => document.getElementById('sidebar').classList.remove('open'));
+
+/* ============================================================
+   SAVE ON UNLOAD
+   ============================================================ */
+window.addEventListener('beforeunload', () => {
+  if (currentNote && typeof window.saveNoteNow === 'function') {
+    currentNote.title = document.getElementById('note-title')?.value.trim() || currentNote.title;
+    const el = document.getElementById('note-content');
+    if (el) currentNote.content = sanitizeHtml(el.innerHTML);
+    currentNote.updatedAt = Date.now();
+    DB.put('notes', currentNote);
+  }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(async () => {
+  try {
+    await DB.open();
+    await loadTheme();
+    window.addEventListener('hashchange', render);
+    await render();
+  } catch (err) {
+    document.getElementById('content').innerHTML = `<div class="empty-state">Erreur d'initialisation : ${escapeHtml(err.message)}<br><br>Vérifiez que votre navigateur supporte IndexedDB (Chrome, Firefox, Edge, Safari récents).</div>`;
+  }
+})();
+</script>
+</body>
+</html>
